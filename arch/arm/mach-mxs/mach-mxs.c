@@ -155,6 +155,7 @@ enum mac_oui {
 	OUI_CRYSTALFONTZ,
 	OUI_I2SE,
 	OUI_ARMADEUS,
+	OUI_ZLG,
 };
 
 static void __init update_fec_mac_prop(enum mac_oui oui)
@@ -219,6 +220,11 @@ static void __init update_fec_mac_prop(enum mac_oui oui)
 			macaddr[1] = 0x1e;
 			macaddr[2] = 0xac;
 			break;
+		case OUI_ZLG:
+			macaddr[0] = 0x00;
+			macaddr[1] = 0x14;
+			macaddr[2] = 0x97;
+			break;
 		}
 		val = ocotp[i];
 		macaddr[3] = (val >> 16) & 0xff;
@@ -235,6 +241,13 @@ static inline void enable_clk_enet_out(void)
 
 	if (!IS_ERR(clk))
 		clk_prepare_enable(clk);
+}
+
+static void __init imx28_zlg_init(void)
+{
+	update_fec_mac_prop(OUI_ZLG);
+
+	mxs_saif_clkmux_select(MXS_DIGCTL_SAIF_CLKMUX_EXTMSTR0);
 }
 
 static void __init imx28_evk_init(void)
@@ -439,6 +452,8 @@ static void __init mxs_machine_init(void)
 		duckbill_init();
 	else if (of_machine_is_compatible("msr,m28cu3"))
 		m28cu3_init();
+	else if (of_machine_is_compatible("fsl,imx28-zlg"))
+		imx28_zlg_init();
 
 	of_platform_default_populate(NULL, NULL, parent);
 
